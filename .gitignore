@@ -1,0 +1,5 @@
+wp-config.php
+wp-content/uploads/
+*.log
+.htaccess
+.DS_Store
