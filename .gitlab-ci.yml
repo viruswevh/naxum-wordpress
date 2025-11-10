@@ -1,0 +1,30 @@
+stages:
+-deploy
+deploy_wordpress:
+stage:deploy
+cat > .gitlab-ci.yml<<'EOF'
+stages:
+ -deploy
+deploy_wordpress:
+ stage:deploy
+ image : hashicorp/vault:latest
+before_script:
+ -apk add --no-cache curl jq tar
+ -export VAULT_ADDR="http://172.0.0.1:8200"
+ -vault login $VAULT_TOKEN
+script:
+ -echo "Retrieving secrets from Vault..."
+ -DB_PASS=$(vault kv get -field=db_password secret/wp)
+ -DB_USER=$(vault kv get -field=db_user secret/wp)
+ -DB_NAME=$(vault kv get -field=db_name secret/wp)
+ -echo "Secrets retrieved successfully"
+ -echo "Downloading latest Wordpress..."
+ -curl -o wordpress.tar.gz https://wordpress.org/latest.tar.gz
+ -mkdir -p latest_wp
+ -tar -xzf wordpress.tar.gz -C latest_wp --strip-components=1
+ -echo "WordPress downloaded and extracted"
+ -ls -la latest_wp/
+only:
+ -main
+tags:
+ -docker
